@@ -7,7 +7,7 @@
 # Works on Sonoff Basis R1 (https://devices.esphome.io/devices/sonoff-basic-diy-light/#_to)
 
 substitutions:
-  name: sonoff-basic-sunset
+  name: sonoff-basic-1
   friendly_name: sonoff-basic-sunset
   
 esphome:
@@ -24,12 +24,11 @@ logger:
   initial_level: ERROR
   baud_rate: 0
 
-# Enable Home Assistant API, if disabled it can work stand alone
-#api:
-#  encryption:
-#    key: !secret api_encryption_key
+# Enable Home Assistant API
+api:
+  encryption:
+    key: !secret api_encryption_key
 
-# Please note that OTA is unprotected
 ota:
 
 wifi:
@@ -53,7 +52,7 @@ web_server:
       name: "Control"
       sorting_weight: -40
     - id: Diagnostic
-      name: "Diagnostic"
+      name: "Diagnostics" # additional "s" forces correct sorting
       sorting_weight: -30
     - id: Internal
       name: "Internal (so Ignore!)"
@@ -103,9 +102,9 @@ button:
       
 sensor:
   - platform: uptime
-    name: Uptime
+    id: Uptime
     entity_category: "diagnostic"
-    disabled_by_default: true
+    #disabled_by_default: true
     
   # ESP-device: Wifi info
   - platform: wifi_signal # Reports the WiFi signal strength/RSSI in dB
@@ -117,7 +116,7 @@ sensor:
     icon: mdi:wifi
     web_server:
       sorting_group_id: Diagnostic
-      sorting_weight: 7
+      sorting_weight: 2
   
   - platform: copy # Reports the WiFi signal strength in %
     source_id: rssi
@@ -131,13 +130,13 @@ sensor:
     device_class: ""
     web_server:
       sorting_group_id: Diagnostic
-      sorting_weight: 8
+      sorting_weight: 3
 
   - platform: debug
     loop_time:
-      name: Loop Time
+      id: Loop_Time
       icon: "mdi:timer-sand"
-      disabled_by_default: true
+      #disabled_by_default: true
       web_server:
         sorting_group_id: Diagnostic
         sorting_weight: 8
@@ -198,11 +197,9 @@ text_sensor:
   ## Reason for the last ESP restart (power-on, watchdog, OTA, brown-out, ...)
   - platform: debug
     reset_reason:
-      name: "Reset Reason"
       id: reset_reason
       icon: mdi:restart-alert
-      disabled_by_default: true
-      entity_category: diagnostic
+      #disabled_by_default: true
       web_server:
         sorting_group_id: Diagnostic
         sorting_weight: 10
@@ -244,8 +241,8 @@ time:
     timezone: CET
 
 sun:
-  latitude: 52.99999°
-  longitude: 4.9999°
+  latitude: 52.08526°
+  longitude: 4.2625°
   on_sunset:
     - then:
         - switch.turn_on: relay
